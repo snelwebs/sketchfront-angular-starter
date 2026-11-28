@@ -3,5 +3,9 @@
   "framework": null,
   "installCommand": "npm ci",
   "buildCommand": "npm run fetch && npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "status": 404, "dest": "/404.html" }
+  ]
 }
