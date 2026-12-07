@@ -1,12 +1,14 @@
 /**
  * Which component draws a section. First found: BY_LAYOUT[layoutName] (a design of your own for one of the website's
- * layouts, e.g. "FeaturesStyle20"), the layout's design variant (variants.json → BY_VARIANT), BY_TYPE[subsectionType],
+ * layouts, e.g. "FeaturesStyle20"), the selected template package's component (by layout name, mapped variant or
+ * section type: templates/active.ts), the layout's design variant (variants.json → BY_VARIANT), BY_TYPE[subsectionType],
  * Generic.
  *
  * Every component has a contract in contracts.json (same key): what it shows. The section is left out when the
  * contract requires content it does not have (requiresAny), as Sketchfront's own website does; section.ts then marks
  * it hidden with the reason (for npm run check:content). Otherwise the component is followed by Extras: the content it
- * does not show. docs/TEMPLATE_GUIDE.md.
+ * does not show. A package's components have their contracts in its section-contracts.json. docs/TEMPLATE_GUIDE.md,
+ * docs/TEMPLATE_PACKAGES.md.
  */
 import type { Type } from '@angular/core';
 import type { Json } from '../../../shared/types';
@@ -48,6 +50,7 @@ import { FormCentered } from './variants/form-centered';
 import { FormPhoto } from './variants/form-photo';
 import variantMap from './variants.json';
 import contracts from './contracts.json';
+import { template } from '../../templates/active';
 
 /** A section component: inputs section (Json) and site (SiteView). */
 export type SectionComponent = Type<unknown>;
@@ -108,6 +111,13 @@ export function chooseSection(section: Json) {
   const type = String(section['subsectionType'] || 'generic');
   const layout = String(section['layoutName'] || 'default');
   const variant = VARIANTS[layout.toLowerCase()];
+  const packaged = template.sections ?? {};
+  const packageKey = BY_LAYOUT[layout] ? undefined : [layout, variant, type].find((candidate) => candidate && packaged[candidate]);
+  if (packageKey) {
+    const contract = template.sectionContracts![packageKey]!;
+    const show = !contract.requiresAny.length || contract.requiresAny.some((field) => has(section, field));
+    return { type, layout, key: `${template.id}:${packageKey}`, component: packaged[packageKey]!, contract, show };
+  }
   const key = BY_LAYOUT[layout] ? layout : variant && BY_VARIANT[variant] ? variant : BY_TYPE[type] ? type : 'generic';
   const component = BY_LAYOUT[layout] ?? BY_VARIANT[key] ?? BY_TYPE[type] ?? Generic;
   const contract = CONTRACTS[key];

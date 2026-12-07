@@ -1,0 +1,10 @@
+{
+  "name": "@sketchfront/angular-yoga-studio",
+  "version": "1.0.0",
+  "description": "Yoga Studio, an editorial yoga and wellness template for the Sketchfront Angular starter.",
+  "type": "module",
+  "files": ["template.ts", "styles.css", "section-contracts.json", "sections", "collections", "README.md"],
+  "exports": { "./package.json": "./package.json" },
+  "peerDependencies": { "@angular/core": "^22.2.0" },
+  "sketchfront": { "framework": "angular", "templateApi": 1, "businessType": "yoga", "label": "Yoga Studio" }
+}

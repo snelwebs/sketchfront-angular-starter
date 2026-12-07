@@ -1,6 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input } from '@angular/core';
 import type { Json, LanguageLink, SiteView } from '../../shared/types';
 import { pageHref, text } from '../../shared/content';
+import { template } from '../templates/active';
+import { AppearanceSelect } from './appearance-select';
+import { adaptiveNav } from '../templates/adaptive-nav';
 
 const KIND: Record<string, string> = { page: 'page', 'sub-page': 'page', collection: 'collection', 'collection-category': 'category' };
 
@@ -10,6 +13,7 @@ const KIND: Record<string, string> = { page: 'page', 'sub-page': 'page', collect
  */
 @Component({
   selector: 'sf-nav',
+  imports: [AppearanceSelect],
   host: { style: 'display: contents' },
   template: `
 <header class="site-header">
@@ -41,6 +45,7 @@ const KIND: Record<string, string> = { page: 'page', 'sub-page': 'page', collect
           }
         </ul>
       }
+      @if (appearanceControl) {<sf-appearance-select />}
     </nav>
   </div>
 </header>
@@ -51,6 +56,18 @@ export class Nav {
   readonly current = input.required<string>();
   readonly languages = input.required<LanguageLink[]>();
   protected readonly pageHref = pageHref;
+  protected readonly appearanceControl = template.appearanceControl === true;
+
+  constructor() {
+    // A template's adaptiveNav: the menu row only when it fits (measured in the browser, after hydration).
+    if (!template.adaptiveNav) return;
+    const host = inject<ElementRef<HTMLElement>>(ElementRef);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const header = host.nativeElement.querySelector<HTMLElement>('header.site-header');
+      if (header) destroyRef.onDestroy(adaptiveNav(header));
+    });
+  }
   protected readonly siteName = computed(() => text(this.site().settings['siteName']) || this.site().website);
   private addressOf(item: Json): string | undefined {
     return this.site().byId[`${KIND[item['type']] ?? 'page'}-${item['id']}`];
