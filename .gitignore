@@ -5,3 +5,8 @@
 .env
 .env.local
 .DS_Store
+# The template selection (scripts/template-selection.mjs writes them before every build)
+/src/app/templates/selected.ts
+/src/template.css
+/.template-builds/
+/templates/.installed/

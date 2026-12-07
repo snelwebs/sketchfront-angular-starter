@@ -11,6 +11,7 @@ import { PageRoute } from './routes/page-route';
 import { CollectionRoute } from './routes/collection-route';
 import { EntryRoute } from './routes/entry-route';
 import { PageForms } from './sections/forms-context';
+import { palette, template } from '../templates/active';
 
 const VIEW = makeStateKey<View>('sketchfront-view');
 
@@ -76,10 +77,20 @@ export class SitePage {
   private writeHead(document: Document, title: Title, meta: Meta): void {
     const view = this.view;
     const m = view.meta;
-    const settings = view.site.settings;
+    // The CMS palette with the local overrides of sketchfront.template.json "theme" (docs/TEMPLATE_PACKAGES.md).
+    const settings = { ...view.site.settings, colorScheme: { ...(view.site.settings['colorScheme'] ?? {}), ...palette } };
     const html = document.documentElement;
+    const background = settings.colorScheme.baseBackground === 'dark' ? 'dark' : 'light';
     html.setAttribute('lang', view.site.lang);
-    html.setAttribute('data-background', settings['colorScheme']?.baseBackground === 'dark' ? 'dark' : 'light');
+    html.setAttribute('data-background', background);
+    html.setAttribute('data-template', template.id);
+    if (template.appearanceControl) {
+      // A visitor's Light or Dark choice (components/appearance-select.ts), applied before the page paints.
+      html.setAttribute('data-site-background', background);
+      const script = document.createElement('script');
+      script.textContent = "try{var a=localStorage.getItem('sketchfront-appearance');if(a==='light'||a==='dark')document.documentElement.setAttribute('data-background',a)}catch(e){}";
+      document.head.appendChild(script);
+    }
     title.setTitle(view.hasContent ? m.title : 'No content yet');
     if (m.description) meta.addTag({ name: 'description', content: m.description });
     if (m.noindex || !view.hasContent) meta.addTag({ name: 'robots', content: 'noindex, nofollow' });

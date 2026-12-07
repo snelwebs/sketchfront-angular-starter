@@ -11,6 +11,7 @@ import { Gallery } from './gallery';
 import { Faq } from './faq';
 import { People } from './people';
 import { Testimonials } from './testimonials';
+import { template } from '../../templates/active';
 
 /** The list designs, by the template name the family contracts use. A design has the inputs entries, site, kind. */
 export const BY_TEMPLATE: Record<string, Type<unknown>> = { cards: Cards, list: List, gallery: Gallery, faq: Faq, people: People, testimonials: Testimonials };
@@ -29,6 +30,11 @@ export function familyContract(family: string): { template: string; opens: 'page
   return families[family] ?? families['default']!;
 }
 
+/**
+ * First found: your own design (BY_FAMILY), the selected template package's design for the family (only for families
+ * whose entries open on their own page: inline families keep the starter's FAQ and testimonials), the contract's template.
+ */
 export function chooseEntries(family = ''): Type<unknown> {
-  return BY_FAMILY[family] ?? BY_TEMPLATE[familyContract(family).template] ?? Cards;
+  const packaged = familyContract(family).opens === 'page' ? template.collections?.[family] : undefined;
+  return BY_FAMILY[family] ?? packaged ?? BY_TEMPLATE[familyContract(family).template] ?? Cards;
 }
