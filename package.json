@@ -1,5 +1,6 @@
 {
   "name": "sketchfront-angular-starter",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
